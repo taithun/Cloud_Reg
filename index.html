@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>แบบประเมินการใช้บริการคลาวด์ — การไฟฟ้าส่วนภูมิภาค</title>
+<style>
+  :root {
+    --pea-dark: #003087;
+    --pea-blue: #0070C0;
+    --pea-light: #EBF3FB;
+    --pea-red: #C00000;
+    --pea-gray: #404040;
+    --pea-border: #CCCCCC;
+    --pass-green: #1a7a1a;
+    --warn-orange: #d45f00;
+    --fail-red: #c00000;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Sarabun', 'Tahoma', 'Arial', sans-serif;
+    font-size: 14px;
+    background: #f0f2f5;
+    color: #222;
+  }
+
+  /* ===== HEADER ===== */
+  .site-header {
+    background: var(--pea-dark);
+    color: #fff;
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .site-header .logo-box {
+    width: 56px; height: 56px;
+    background: rgba(255,255,255,0.15);
+    border: 2px solid rgba(255,255,255,0.4);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; color: rgba(255,255,255,0.7); text-align: center; line-height: 1.3;
+  }
+  .site-header h1 { font-size: 18px; font-weight: 700; line-height: 1.4; }
+  .site-header p { font-size: 12px; opacity: 0.8; margin-top: 2px; }
+  .draft-badge {
+    margin-left: auto;
+    background: var(--pea-red);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  /* ===== TABS ===== */
+  .tabs-bar {
+    background: #fff;
+    border-bottom: 3px solid var(--pea-dark);
+    display: flex;
+    padding: 0 32px;
+    gap: 4px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  }
+  .tab-btn {
+    padding: 12px 20px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-size: 13px;
+    font-family: inherit;
+    color: var(--pea-gray);
+    border-bottom: 3px solid transparent;
+    margin-bottom: -3px;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .tab-btn:hover { color: var(--pea-blue); background: var(--pea-light); }
+  .tab-btn.active {
+    color: var(--pea-dark);
+    font-weight: 700;
+    border-bottom-color: var(--pea-dark);
+    background: var(--pea-light);
+  }
+
+  /* ===== PANELS ===== */
+  .panel { display: none; padding: 28px 32px 48px; max-width: 1100px; margin: 0 auto; }
+  .panel.active { display: block; }
+
+  /* ===== FORM CARD ===== */
+  .form-card {
+    background: #fff;
+    border: 1px solid var(--pea-border);
+    border-radius: 8px;
+    margin-bottom: 24px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  .card-header {
+    background: var(--pea-dark);
+    color: #fff;
+    padding: 12px 20px;
+    font-size: 14px;
+    font-weight: 700;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .card-header.blue { background: var(--pea-blue); }
+  .card-body { padding: 20px; }
+
+  /* ===== INFO GRID ===== */
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .field-group { display: flex; flex-direction: column; gap: 4px; }
+  .field-group label { font-size: 12px; font-weight: 700; color: var(--pea-dark); }
+  .field-group input, .field-group select {
+    border: 1px solid var(--pea-border);
+    border-radius: 4px;
+    padding: 7px 10px;
+    font-size: 13px;
+    font-family: inherit;
+    width: 100%;
+    transition: border-color 0.2s;
+  }
+  .field-group input:focus, .field-group select:focus {
+    outline: none;
+    border-color: var(--pea-blue);
+    box-shadow: 0 0 0 2px rgba(0,112,192,0.12);
+  }
+
+  /* ===== ASSESSMENT TABLE ===== */
+  .assess-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .assess-table th {
+    background: var(--pea-dark);
+    color: #fff;
+    padding: 10px 12px;
+    text-align: left;
+    font-weight: 700;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .assess-table th.center { text-align: center; }
+  .assess-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #e8e8e8;
+    vertical-align: middle;
+  }
+  .assess-table tr:nth-child(even) td { background: var(--pea-light); }
+  .assess-table tr:last-child td { border-bottom: none; }
+  .assess-table .no-col { width: 40px; text-align: center; color: var(--pea-dark); font-weight: 700; }
+  .assess-table .score-col { width: 120px; text-align: center; }
+  .assess-table .note-col { width: 200px; }
+
+  /* ===== SCORE SELECT ===== */
+  .score-select {
+    width: 100%;
+    min-width: 200px;
+    padding: 6px 8px;
+    border: 1px solid var(--pea-border);
+    border-radius: 4px;
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    background-color: #fff;
+  }
+  .score-select:focus { outline: none; border-color: var(--pea-blue); }
+  .assess-table .score-col { width: 240px; }
+
+
+  /* ===== RESULT BADGE ===== */
+  .result-box {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 20px;
+    border-radius: 8px;
+    margin-top: 8px;
+    border: 2px solid;
+    transition: all 0.3s;
+  }
+  .result-box.low { background: #e8f5e9; border-color: var(--pass-green); }
+  .result-box.medium { background: #fff8e1; border-color: var(--warn-orange); }
+  .result-box.high { background: #ffebee; border-color: var(--fail-red); }
+  .result-box.na { background: #f5f5f5; border-color: #bbb; }
+  .result-score { font-size: 36px; font-weight: 700; min-width: 60px; text-align: center; }
+  .result-score.low { color: var(--pass-green); }
+  .result-score.medium { color: var(--warn-orange); }
+  .result-score.high { color: var(--fail-red); }
+  .result-score.na { color: #999; }
+  .result-detail { flex: 1; }
+  .result-level { font-size: 18px; font-weight: 700; }
+  .result-recommend { font-size: 13px; margin-top: 4px; color: var(--pea-gray); }
+
+  /* ===== RADIO CHECK TABLES (vendor form) ===== */
+  .radio-group { display: flex; gap: 10px; align-items: center; }
+  .radio-group label { display: flex; align-items: center; gap: 4px; cursor: pointer; font-size: 12px; white-space: nowrap; }
+  .radio-group input[type=radio] { cursor: pointer; }
+  .pass-radio { accent-color: var(--pass-green); }
+  .partial-radio { accent-color: var(--warn-orange); }
+  .fail-radio { accent-color: var(--fail-red); }
+
+  /* ===== TCO TABLE ===== */
+  .tco-input {
+    width: 100%;
+    padding: 5px 8px;
+    border: 1px solid var(--pea-border);
+    border-radius: 4px;
+    font-size: 13px;
+    font-family: inherit;
+    text-align: right;
+    transition: border-color 0.2s;
+  }
+  .tco-input:focus { outline: none; border-color: var(--pea-blue); }
+  .tco-input.total-row { background: var(--pea-light); font-weight: 700; }
+  .tco-diff { font-weight: 700; }
+  .tco-diff.save { color: var(--pass-green); }
+  .tco-diff.lose { color: var(--fail-red); }
+
+  /* ===== NOTE INPUT ===== */
+  .note-input {
+    width: 100%;
+    padding: 5px 8px;
+    border: 1px solid var(--pea-border);
+    border-radius: 4px;
+    font-size: 12px;
+    font-family: inherit;
+    resize: vertical;
+    min-height: 32px;
+  }
+  .note-input:focus { outline: none; border-color: var(--pea-blue); }
+
+  /* ===== SIGN OFF ===== */
+  .signoff-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+  }
+  .signoff-box {
+    background: var(--pea-light);
+    border: 1px solid var(--pea-border);
+    border-radius: 6px;
+    padding: 16px;
+  }
+  .signoff-box label { display: block; font-weight: 700; font-size: 12px; color: var(--pea-dark); margin-bottom: 8px; }
+  .signoff-line {
+    border: none;
+    border-bottom: 1px solid #999;
+    width: 100%;
+    font-size: 13px;
+    background: transparent;
+    margin-bottom: 8px;
+    font-family: inherit;
+    padding-bottom: 2px;
+  }
+
+  /* ===== BUTTONS ===== */
+  .btn-bar { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+  .btn {
+    padding: 9px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 13px;
+    font-family: inherit;
+    font-weight: 600;
+    transition: opacity 0.2s;
+  }
+  .btn:hover { opacity: 0.85; }
+  .btn-primary { background: var(--pea-dark); color: #fff; }
+  .btn-secondary { background: var(--pea-blue); color: #fff; }
+  .btn-outline { background: #fff; color: var(--pea-dark); border: 2px solid var(--pea-dark); }
+  .btn-danger { background: var(--pea-red); color: #fff; }
+
+  /* ===== VENDOR SCORE SUMMARY ===== */
+  .vendor-summary {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr) 1.2fr;
+    gap: 10px;
+    margin-top: 4px;
+  }
+  .vscore-box {
+    background: var(--pea-light);
+    border: 1px solid var(--pea-border);
+    border-radius: 6px;
+    padding: 12px;
+    text-align: center;
+  }
+  .vscore-box .section-label { font-size: 11px; font-weight: 700; color: var(--pea-dark); margin-bottom: 6px; }
+  .vscore-box .score-display { font-size: 26px; font-weight: 700; color: var(--pea-gray); }
+  .vscore-box .max-score { font-size: 11px; color: #888; }
+  .vscore-box.total { background: var(--pea-dark); }
+  .vscore-box.total .section-label { color: #fff; }
+  .vscore-box.total .score-display { color: #fff; }
+  .vscore-box.total .max-score { color: rgba(255,255,255,0.7); }
+
+  /* Decision box */
+  .decision-box {
+    margin-top: 12px;
+    padding: 14px 20px;
+    border-radius: 8px;
+    border: 2px solid var(--pea-border);
+    background: #f9f9f9;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .decision-box .decision-label { font-weight: 700; font-size: 15px; }
+  .decision-options { display: flex; gap: 16px; flex-wrap: wrap; }
+  .decision-option {
+    display: flex; align-items: center; gap: 6px;
+    padding: 6px 14px;
+    border: 2px solid var(--pea-border);
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: all 0.2s;
+  }
+  .decision-option input { cursor: pointer; }
+  .decision-option.approve { border-color: var(--pass-green); }
+  .decision-option.conditional { border-color: var(--warn-orange); }
+  .decision-option.reject { border-color: var(--fail-red); }
+  .decision-option input:checked + span { font-weight: 700; }
+
+  /* ===== ROI SUMMARY ===== */
+  .roi-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .roi-metric {
+    background: var(--pea-light);
+    border: 1px solid var(--pea-border);
+    border-radius: 6px;
+    padding: 14px;
+    text-align: center;
+  }
+  .roi-metric .metric-label { font-size: 12px; font-weight: 700; color: var(--pea-dark); margin-bottom: 6px; }
+  .roi-metric .metric-value { font-size: 28px; font-weight: 700; color: var(--pea-gray); }
+  .roi-metric .metric-unit { font-size: 11px; color: #888; margin-top: 2px; }
+  .roi-metric .metric-status { font-size: 12px; margin-top: 6px; font-weight: 600; }
+  .roi-metric .metric-status.pass { color: var(--pass-green); }
+  .roi-metric .metric-status.fail { color: var(--fail-red); }
+
+  /* ===== SECTION DIVIDER ===== */
+  .section-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--pea-dark);
+    border-left: 4px solid var(--pea-blue);
+    padding-left: 10px;
+    margin: 20px 0 10px;
+  }
+  .hint { font-size: 12px; color: #666; margin-bottom: 10px; }
+
+  /* ===== PRINT ===== */
+  @media print {
+    body { background: #fff; font-size: 12px; }
+    .tabs-bar, .btn-bar, .site-header .draft-badge { display: none !important; }
+    .panel { display: block !important; padding: 0; max-width: 100%; }
+    .panel + .panel { page-break-before: always; }
+    .site-header { background: var(--pea-dark) !important; padding: 10px 16px; }
+    .form-card { break-inside: avoid; box-shadow: none; }
+    .card-header { background: var(--pea-dark) !important; }
+    .assess-table th { background: var(--pea-dark) !important; }
+    .score-select, .tco-input, .note-input, .signoff-line { border: 1px solid #999; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="site-header">
+  <div class="logo-box">กฟภ.<br>PEA</div>
+  <div>
+    <h1>แบบประเมินการใช้บริการคลาวด์ คอมพิวติ้ง</h1>
+    <p>การไฟฟ้าส่วนภูมิภาค (กฟภ.) — อ้างอิง: แนวทางปฏิบัติการใช้บริการคลาวด์ กฟภ. พ.ศ. ๒๕๖๘</p>
+  </div>
+  <div class="draft-badge">[ร่าง]</div>
+</div>
+
+<!-- TABS -->
+<div class="tabs-bar">
+  <button class="tab-btn active" onclick="switchTab('tab-a', this)">
+    ภาคผนวก ก — ประเมินความเสี่ยงด้านข้อมูล
+  </button>
+  <button class="tab-btn" onclick="switchTab('tab-b', this)">
+    ภาคผนวก ข — วิเคราะห์ความคุ้มค่า (ROI/TCO)
+  </button>
+  <button class="tab-btn" onclick="switchTab('tab-c', this)">
+    ภาคผนวก ค — ประเมินผู้ให้บริการคลาวด์
+  </button>
+</div>
+
+<!-- =============================================================== -->
+<!-- PANEL A — DATA RISK ASSESSMENT                                   -->
+<!-- =============================================================== -->
+<div id="tab-a" class="panel active">
+  <div class="btn-bar">
+    <button class="btn btn-outline" onclick="resetForm('form-a')">รีเซ็ตแบบฟอร์ม</button>
+    <button class="btn btn-secondary" onclick="window.print()">พิมพ์</button>
+  </div>
+
+  <!-- Form code / info -->
+  <div class="form-card">
+    <div class="card-header">ภาคผนวก ก — แบบฟอร์มการประเมินความเสี่ยงด้านข้อมูล
+      <span style="font-weight:400; font-size:12px; margin-left:12px; opacity:0.85">(แบบฟอร์ม กฟภ.-คลาวด์-01)</span>
+    </div>
+    <div class="card-body">
+      <div class="info-grid">
+        <div class="field-group"><label>ชื่อโครงการ / ระบบ</label><input type="text" id="a-project" placeholder="ระบุชื่อโครงการ"></div>
+        <div class="field-group"><label>หน่วยงานเจ้าของ</label><input type="text" id="a-dept" placeholder="ระบุหน่วยงาน"></div>
+        <div class="field-group"><label>วันที่ประเมิน</label><input type="date" id="a-date"></div>
+        <div class="field-group"><label>ผู้ประเมิน</label><input type="text" id="a-assessor" placeholder="ชื่อ-นามสกุล ตำแหน่ง"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Assessment table -->
+  <div class="form-card">
+    <div class="card-header blue">ตอนที่ 1 — ตารางการประเมิน 6 มิติ</div>
+    <div class="card-body" style="padding:0">
+      <p class="hint" style="padding:12px 16px 4px">เลือกตัวเลือกที่ตรงกับสถานการณ์ของโครงการมากที่สุด — คะแนนยิ่งสูง ความเสี่ยงยิ่งมาก</p>
+      <table class="assess-table" id="form-a">
+        <thead>
+          <tr>
+            <th class="no-col">ที่</th>
+            <th>มิติการประเมิน</th>
+            <th>คำถามประเมิน</th>
+            <th class="center" style="width:100px">คะแนน (1–5)</th>
+            <th style="width:200px">หมายเหตุ / เหตุผล</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="no-col">1</td>
+            <td><strong>ระดับการจำแนกข้อมูล</strong></td>
+            <td>ข้อมูลที่จะนำขึ้นคลาวด์เป็นระดับใด</td>
+            <td class="score-col"><select class="score-select" onchange="updateScoreA(this); updateScoreColor(this)" id="a1">
+              <option value="">– เลือก –</option>
+              <option value="1">1 — สาธารณะ (Public)</option>
+              <option value="2">2 — ใช้ภายใน (Internal)</option>
+              <option value="3">3 — ลับ (Confidential)</option>
+              <option value="4">4 — ลับมาก (Restricted)</option>
+              <option value="5">5 — ลับมากพิเศษ / กระทบความมั่นคง</option>
+            </select></td>
+            <td><textarea class="note-input" rows="2" placeholder="บันทึก..."></textarea></td>
+          </tr>
+          <tr>
+            <td class="no-col">2</td>
+            <td><strong>ข้อจำกัดทางกฎหมาย</strong></td>
+            <td>มีข้อจำกัดพิเศษทางกฎหมายหรือไม่</td>
+            <td class="score-col"><select class="score-select" onchange="updateScoreA(this); updateScoreColor(this)" id="a2">
+              <option value="">– เลือก –</option>
+              <option value="1">1 — ไม่มีข้อจำกัดทางกฎหมายพิเศษ</option>
+              <option value="2">2 — มีข้อกำหนดเล็กน้อย (เช่น ต้องแจ้ง)</option>
+              <option value="3">3 — อยู่ภายใต้ PDPA หรือ พ.ร.บ.ไซเบอร์</option>
+              <option value="4">4 — อยู่ภายใต้หลายกฎหมายพร้อมกัน</option>
+              <option value="5">5 — มีข้อกำหนดเข้มงวด (กกพ. / ความมั่นคงแห่งชาติ)</option>
+            </select></td>
+            <td><textarea class="note-input" rows="2" placeholder="บันทึก..."></textarea></td>
+          </tr>
+          <tr>
+            <td class="no-col">3</td>
+            <td><strong>ผลกระทบหากรั่วไหล</strong></td>
+            <td>ผลกระทบต่อ กฟภ. / ผู้ใช้ไฟฟ้า / สาธารณะหากข้อมูลรั่วไหล</td>
+            <td class="score-col"><select class="score-select" onchange="updateScoreA(this); updateScoreColor(this)" id="a3">
+              <option value="">– เลือก –</option>
+              <option value="1">1 — กระทบเฉพาะบุคคล / ผลน้อยมาก</option>
+              <option value="2">2 — กระทบกลุ่มเล็กภายในองค์กร</option>
+              <option value="3">3 — กระทบองค์กร กฟภ. ในวงกว้าง</option>
+              <option value="4">4 — กระทบผู้ใช้ไฟฟ้าหรือคู่ค้าภายนอก</option>
+              <option value="5">5 — กระทบสาธารณะ / ความมั่นคงโครงสร้างพื้นฐาน</option>
+            </select></td>
+            <td><textarea class="note-input" rows="2" placeholder="บันทึก..."></textarea></td>
+          </tr>
+          <tr>
+            <td class="no-col">4</td>
+            <td><strong>ข้อกำหนดที่ตั้งข้อมูล</strong></td>
+            <td>จำเป็นต้องเก็บข้อมูลในประเทศไทยโดยเด็ดขาดหรือไม่ (Data Sovereignty)</td>
+            <td class="score-col"><select class="score-select" onchange="updateScoreA(this); updateScoreColor(this)" id="a4">
+              <option value="">– เลือก –</option>
+              <option value="1">1 — ไม่มีข้อกำหนด เก็บที่ใดก็ได้</option>
+              <option value="2">2 — แนะนำให้เก็บในไทย แต่ไม่บังคับ</option>
+              <option value="3">3 — ควรเก็บในไทยตามนโยบายองค์กร</option>
+              <option value="4">4 — ต้องเก็บในไทย กฎหมายกำหนด</option>
+              <option value="5">5 — ห้ามออกนอกประเทศโดยเด็ดขาด (Sovereign Cloud)</option>
+            </select></td>
+            <td><textarea class="note-input" rows="2" placeholder="บันทึก..."></textarea></td>
+          </tr>
+          <tr>
+            <td class="no-col">5</td>
+            <td><strong>การเชื่อมต่อระบบควบคุม</strong></td>
+            <td>มีการเชื่อมต่อกับระบบควบคุม SCADA / OT หรือไม่</td>
+            <td class="score-col"><select class="score-select" onchange="updateScoreA(this); updateScoreColor(this)" id="a5">
+              <option value="">– เลือก –</option>
+              <option value="1">1 — ไม่มีการเชื่อมต่อใดๆ กับ SCADA/OT</option>
+              <option value="2">2 — เชื่อมต่อทางอ้อมผ่านระบบ Middleware</option>
+              <option value="3">3 — รับ/ส่งข้อมูลจาก SCADA/OT เป็นระยะ</option>
+              <option value="4">4 — มีการเชื่อมต่อต่อเนื่อง (Near-realtime)</option>
+              <option value="5">5 — เชื่อมต่อโดยตรง / ควบคุม SCADA/OT ได้</option>
+            </select></td>
+            <td><textarea class="note-input" rows="2" placeholder="บันทึก..."></textarea></td>
+          </tr>
+          <tr>
+            <td class="no-col">6</td>
+            <td><strong>ความอ่อนไหวทางธุรกิจ</strong></td>
+            <td>ข้อมูลส่งผลต่อความได้เปรียบในการแข่งขันหรือการเจรจาสัญญาหรือไม่</td>
+            <td class="score-col"><select class="score-select" onchange="updateScoreA(this); updateScoreColor(this)" id="a6">
+              <option value="">– เลือก –</option>
+              <option value="1">1 — ไม่มีความอ่อนไหวทางธุรกิจ</option>
+              <option value="2">2 — มีผลน้อย ไม่กระทบการแข่งขัน</option>
+              <option value="3">3 — มีผลปานกลาง กระทบการตัดสินใจบางส่วน</option>
+              <option value="4">4 — มีผลสูง กระทบการเจรจาสัญญาหรือจัดซื้อ</option>
+              <option value="5">5 — มีผลสูงมาก หากรั่วไหลกระทบภารกิจองค์กร</option>
+            </select></td>
+            <td><textarea class="note-input" rows="2" placeholder="บันทึก..."></textarea></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Result -->
+  <div class="form-card">
+    <div class="card-header blue">ตอนที่ 2 — สรุปผลและข้อแนะนำ</div>
+    <div class="card-body">
+      <div id="result-a" class="result-box na">
+        <div class="result-score na" id="result-a-score">–</div>
+        <div class="result-detail">
+          <div class="result-level" id="result-a-level">รอการประเมิน (กรุณากรอกคะแนนทั้ง 6 มิติ)</div>
+          <div class="result-recommend" id="result-a-recommend">คะแนนเต็ม: 30 คะแนน &nbsp;|&nbsp; ต่ำ: 6–12 &nbsp;|&nbsp; ปานกลาง: 13–20 &nbsp;|&nbsp; สูง: 21–30</div>
+        </div>
+      </div>
+
+      <div class="section-title" style="margin-top:20px">ตารางเกณฑ์การตัดสินใจ</div>
+      <table class="assess-table">
+        <thead><tr><th>ระดับความเสี่ยง</th><th>คะแนนรวม</th><th>ข้อแนะนำการตัดสินใจ</th></tr></thead>
+        <tbody>
+          <tr><td><strong style="color:var(--pass-green)">● ต่ำ</strong></td><td>6 – 12</td><td>สามารถใช้ Public Cloud ได้ — แจ้งผู้บังคับบัญชาระดับกอง</td></tr>
+          <tr><td><strong style="color:var(--warn-orange)">● ปานกลาง</strong></td><td>13 – 20</td><td>พิจารณา Private / Hybrid Cloud — ต้องมีมาตรการควบคุมเพิ่มเติม</td></tr>
+          <tr><td><strong style="color:var(--fail-red)">● สูง</strong></td><td>21 – 30</td><td>ต้องผ่านการอนุมัติจากคณะกรรมการกำกับดูแล (Cloud Steering Committee)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Sign off A -->
+  <div class="form-card">
+    <div class="card-header">ลายมือชื่อ</div>
+    <div class="card-body">
+      <div class="signoff-grid">
+        <div class="signoff-box">
+          <label>ผู้ประเมิน (IT Security Officer)</label>
+          <input class="signoff-line" type="text" placeholder="ชื่อ-นามสกุล">
+          <input class="signoff-line" type="text" placeholder="ตำแหน่ง">
+          <input class="signoff-line" type="date">
+        </div>
+        <div class="signoff-box">
+          <label>ผู้อนุมัติ (ผู้อำนวยการกองเทคโนโลยีสารสนเทศ)</label>
+          <input class="signoff-line" type="text" placeholder="ชื่อ-นามสกุล">
+          <input class="signoff-line" type="text" placeholder="ตำแหน่ง">
+          <input class="signoff-line" type="date">
+        </div>
+      </div>
+    </div>
+  </div>
+</div><!-- /panel A -->
+
+
+<!-- =============================================================== -->
+<!-- PANEL B — ROI/TCO ANALYSIS                                       -->
+<!-- =============================================================== -->
+<div id="tab-b" class="panel">
+  <div class="btn-bar">
+    <button class="btn btn-outline" onclick="resetTCO()">รีเซ็ตแบบฟอร์ม</button>
+    <button class="btn btn-secondary" onclick="window.print()">พิมพ์</button>
+  </div>
+
+  <div class="form-card">
+    <div class="card-header">ภาคผนวก ข — แบบฟอร์มวิเคราะห์ความคุ้มค่าในการลงทุน
+      <span style="font-weight:400; font-size:12px; margin-left:12px; opacity:0.85">(แบบฟอร์ม กฟภ.-คลาวด์-02)</span>
+    </div>
+    <div class="card-body">
+      <div class="info-grid">
+        <div class="field-group"><label>ชื่อโครงการ</label><input type="text" id="b-project" placeholder="ระบุชื่อโครงการ"></div>
+        <div class="field-group"><label>ระยะเวลาโครงการ (ปี)</label><input type="number" id="b-years" value="3" min="1" max="10" oninput="calcTCO()"></div>
+        <div class="field-group"><label>มูลค่าลงทุนเบื้องต้น (บาท)</label><input type="number" id="b-investment" placeholder="0" oninput="calcTCO()" class="tco-input" style="text-align:left"></div>
+        <div class="field-group"><label>หน่วยงานเจ้าของ</label><input type="text" id="b-dept" placeholder="ระบุหน่วยงาน"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TCO Table -->
+  <div class="form-card">
+    <div class="card-header blue">ตอนที่ 1 — เปรียบเทียบต้นทุนรวม 3 ปี (TCO Comparison)</div>
+    <div class="card-body" style="padding:0">
+      <p class="hint" style="padding:12px 16px 4px">ระบุค่าใช้จ่ายเป็น บาท ตลอดระยะเวลาโครงการ — ระบบจะคำนวณผลต่างให้อัตโนมัติ</p>
+      <table class="assess-table" id="tco-table">
+        <thead>
+          <tr>
+            <th style="width:40px">ที่</th>
+            <th>รายการค่าใช้จ่าย</th>
+            <th style="width:170px">On-Premise (บาท)</th>
+            <th style="width:170px">Cloud (บาท)</th>
+            <th style="width:170px">ผลต่าง (บาท)</th>
+          </tr>
+        </thead>
+        <tbody id="tco-body">
+          <tr data-idx="0"><td class="no-col">1</td><td>ค่าฮาร์ดแวร์และ License ซอฟต์แวร์</td><td><input class="tco-input" type="number" placeholder="0" oninput="calcTCO()"></td><td><input class="tco-input" type="number" placeholder="0" oninput="calcTCO()"></td><td class="tco-diff" id="diff0">–</td></tr>
+          <tr data-idx="1"><td class="no-col">2</td><td>ค่าบุคลากรดูแลและบริหารระบบ</td><td><input class="tco-input" type="number" placeholder="0" oninput="calcTCO()"></td><td><input class="tco-input" type="number" placeholder="0" oninput="calcTCO()"></td><td class="tco-diff" id="diff1">–</td></tr>
+          <tr data-idx="2"><td class="no-col">3</td><td>ค่าพื้นที่ Data Center และสาธารณูปโภค</td><td><input class="tco-input" type="number" placeholder="0" oninput="calcTCO()"></td><td><input class="tco-input" type="number" placeholder="0" oninput="calcTCO()"></td><td class="tco-diff" id="diff2">–</td></tr>
+          <tr data-idx="3"><td class="no-col">4</td><td>ค่า Migration และการติดตั้ง</td><td><input class="tco-input" type="number" placeholder="0" oninput="calcTCO()"></td><td><input class="tco-input" type="number" placeholder="0" oninput="calcTCO()"></td><td class="tco-diff" id="diff3">–</td></tr>
+          <tr data-idx="4"><td class="no-col">5</td><td>ค่าความมั่นคงปลอดภัยและ Compliance</td><td><input class="tco-input" type="number" placeholder="0" oninput="calcTCO()"></td><td><input class="tco-input" type="number" placeholder="0" oninput="calcTCO()"></td><td class="tco-diff" id="diff4">–</td></tr>
+          <tr data-idx="5"><td class="no-col">6</td><td>ค่าบำรุงรักษาและ Support</td><td><input class="tco-input" type="number" placeholder="0" oninput="calcTCO()"></td><td><input class="tco-input" type="number" placeholder="0" oninput="calcTCO()"></td><td class="tco-diff" id="diff5">–</td></tr>
+          <tr data-idx="6"><td class="no-col">7</td><td>ค่าใช้จ่ายแฝง (Data Egress / อบรม / ฯลฯ)</td><td><input class="tco-input" type="number" placeholder="0" oninput="calcTCO()"></td><td><input class="tco-input" type="number" placeholder="0" oninput="calcTCO()"></td><td class="tco-diff" id="diff6">–</td></tr>
+          <tr style="font-weight:700; background:var(--pea-light)">
+            <td class="no-col">∑</td>
+            <td><strong>รวม TCO ทั้งหมด</strong></td>
+            <td style="text-align:right; padding:10px 12px; font-size:15px; color:var(--pea-dark)" id="total-op">0</td>
+            <td style="text-align:right; padding:10px 12px; font-size:15px; color:var(--pea-dark)" id="total-cloud">0</td>
+            <td style="text-align:right; padding:10px 12px; font-size:15px" id="total-diff">–</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Benefits table -->
+  <div class="form-card">
+    <div class="card-header blue">ตอนที่ 2 — ประโยชน์ที่คาดหวัง</div>
+    <div class="card-body" style="padding:0">
+      <table class="assess-table">
+        <thead><tr><th>ประโยชน์ที่คาดหวัง</th><th style="width:200px">วิธีวัด / ตัวชี้วัด</th><th style="width:160px">มูลค่า (บาท/ปี)</th></tr></thead>
+        <tbody>
+          <tr><td>ลดระยะเวลานำส่งระบบ (Time-to-Market)</td><td><input class="tco-input" type="text" placeholder="จำนวนวันเฉลี่ย" style="text-align:left"></td><td><input class="tco-input" type="number" placeholder="0" id="ben0" oninput="calcBenefits()"></td></tr>
+          <tr><td>เพิ่มความพร้อมใช้งานระบบ (Availability)</td><td><input class="tco-input" type="text" placeholder="Uptime % ต่อเดือน" style="text-align:left"></td><td><input class="tco-input" type="number" placeholder="0" id="ben1" oninput="calcBenefits()"></td></tr>
+          <tr><td>ประหยัดพื้นที่ Data Center</td><td><input class="tco-input" type="text" placeholder="ตารางเมตร / ค่าไฟ" style="text-align:left"></td><td><input class="tco-input" type="number" placeholder="0" id="ben2" oninput="calcBenefits()"></td></tr>
+          <tr><td>ความยืดหยุ่นในการขยายระบบ (Scalability)</td><td><input class="tco-input" type="text" placeholder="เวลาขยาย vs เดิม" style="text-align:left"></td><td><input class="tco-input" type="number" placeholder="0" id="ben3" oninput="calcBenefits()"></td></tr>
+          <tr><td>ลดความเสี่ยงด้านความมั่นคงปลอดภัย</td><td><input class="tco-input" type="text" placeholder="จำนวน Incident" style="text-align:left"></td><td><input class="tco-input" type="number" placeholder="0" id="ben4" oninput="calcBenefits()"></td></tr>
+          <tr style="background:var(--pea-light); font-weight:700">
+            <td colspan="2"><strong>รวมประโยชน์ต่อปี</strong></td>
+            <td style="text-align:right; padding:10px 12px; font-size:15px; color:var(--pea-dark)" id="total-ben">0</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ROI Summary -->
+  <div class="form-card">
+    <div class="card-header blue">ตอนที่ 3 — สรุปผลทางการเงิน</div>
+    <div class="card-body">
+      <div class="roi-summary-grid">
+        <div class="roi-metric">
+          <div class="metric-label">ROI (ผลตอบแทนการลงทุน)</div>
+          <div class="metric-value" id="roi-val">–</div>
+          <div class="metric-unit">เปอร์เซ็นต์ (%)</div>
+          <div class="metric-status" id="roi-status"></div>
+        </div>
+        <div class="roi-metric">
+          <div class="metric-label">Payback Period (ระยะเวลาคืนทุน)</div>
+          <div class="metric-value" id="payback-val">–</div>
+          <div class="metric-unit">เดือน</div>
+          <div class="metric-status" id="payback-status"></div>
+        </div>
+        <div class="roi-metric">
+          <div class="metric-label">ประโยชน์สุทธิ (Net Benefit)</div>
+          <div class="metric-value" id="net-benefit-val">–</div>
+          <div class="metric-unit">บาท (ตลอดโครงการ)</div>
+          <div class="metric-status" id="net-status"></div>
+        </div>
+      </div>
+      <div style="margin-top:12px; padding:12px; background:var(--pea-light); border-radius:6px; font-size:12px; color:#555">
+        <strong>เกณฑ์การผ่าน:</strong>&nbsp;
+        ROI ≥ 15% ใน 3 ปี &nbsp;|&nbsp; Payback Period ≤ 36 เดือน &nbsp;|&nbsp; ประโยชน์สุทธิ > 0 &nbsp;|&nbsp;
+        หากไม่ผ่านต้องนำเสนอ Cloud Steering Committee พร้อมเหตุผลเชิงกลยุทธ์
+      </div>
+    </div>
+  </div>
+
+  <!-- Sign off B -->
+  <div class="form-card">
+    <div class="card-header">ลายมือชื่อ</div>
+    <div class="card-body">
+      <div class="signoff-grid">
+        <div class="signoff-box">
+          <label>ผู้จัดทำ Business Case</label>
+          <input class="signoff-line" type="text" placeholder="ชื่อ-นามสกุล">
+          <input class="signoff-line" type="text" placeholder="ตำแหน่ง">
+          <input class="signoff-line" type="date">
+        </div>
+        <div class="signoff-box">
+          <label>CFO / ผู้อำนวยการการเงิน</label>
+          <input class="signoff-line" type="text" placeholder="ชื่อ-นามสกุล">
+          <input class="signoff-line" type="text" placeholder="ตำแหน่ง">
+          <input class="signoff-line" type="date">
+        </div>
+        <div class="signoff-box">
+          <label>คณะกรรมการกำกับดูแล (CSC)</label>
+          <input class="signoff-line" type="text" placeholder="ชื่อ-นามสกุล">
+          <input class="signoff-line" type="text" placeholder="ตำแหน่ง">
+          <input class="signoff-line" type="date">
+        </div>
+      </div>
+    </div>
+  </div>
+</div><!-- /panel B -->
+
+
+<!-- =============================================================== -->
+<!-- PANEL C — VENDOR ASSESSMENT                                      -->
+<!-- =============================================================== -->
+<div id="tab-c" class="panel">
+  <div class="btn-bar">
+    <button class="btn btn-outline" onclick="resetVendor()">รีเซ็ตแบบฟอร์ม</button>
+    <button class="btn btn-secondary" onclick="window.print()">พิมพ์</button>
+  </div>
+
+  <div class="form-card">
+    <div class="card-header">ภาคผนวก ค — แบบฟอร์มประเมินความพร้อมของผู้ให้บริการคลาวด์
+      <span style="font-weight:400; font-size:12px; margin-left:12px; opacity:0.85">(แบบฟอร์ม กฟภ.-คลาวด์-03)</span>
+    </div>
+    <div class="card-body">
+      <div class="info-grid">
+        <div class="field-group"><label>ชื่อผู้ให้บริการ (Cloud Service Provider)</label><input type="text" id="c-vendor" placeholder="เช่น AWS / Azure / GCP / AliCloud"></div>
+        <div class="field-group"><label>บริการที่ขอใช้</label><input type="text" id="c-service" placeholder="เช่น IaaS / PaaS / SaaS — ระบุบริการ"></div>
+        <div class="field-group">
+          <label>ประเภทข้อมูลที่จะเก็บ (ระดับสูงสุด)</label>
+          <select id="c-datalevel">
+            <option value="">-- เลือกระดับ --</option>
+            <option value="1">ระดับ 1 — สาธารณะ (Public)</option>
+            <option value="2">ระดับ 2 — ใช้ภายใน (Internal)</option>
+            <option value="3">ระดับ 3 — ลับ (Confidential)</option>
+            <option value="4">ระดับ 4 — ลับมาก (Restricted)</option>
+          </select>
+        </div>
+        <div class="field-group"><label>วันที่ประเมิน</label><input type="date" id="c-date"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section A: Standards -->
+  <div class="form-card">
+    <div class="card-header blue">หมวด A — มาตรฐานและการรับรอง (30 คะแนน)</div>
+    <div class="card-body" style="padding:0">
+      <table class="assess-table" id="vendor-a">
+        <thead><tr><th style="width:40px">ที่</th><th>หัวข้อการตรวจสอบ</th><th style="width:240px">เกณฑ์ขั้นต่ำ</th><th style="width:240px">ผลการตรวจสอบ</th><th style="width:160px">หลักฐาน / หมายเหตุ</th></tr></thead>
+        <tbody>
+          <tr><td class="no-col">1</td><td><strong>ISO/IEC 27001</strong><br><small>ระบบบริหารความมั่นคงปลอดภัยสารสนเทศ</small></td><td>ต้องมีใบรับรองที่ไม่หมดอายุ <strong>(บังคับทุกระดับ)</strong></td><td class="score-col"><div class="radio-group"><label><input type="radio" name="ca1" value="5" class="pass-radio" onchange="calcVendor()"> <span>ผ่าน (5)</span></label><label><input type="radio" name="ca1" value="2" class="partial-radio" onchange="calcVendor()"> <span>บางส่วน (2)</span></label><label><input type="radio" name="ca1" value="0" class="fail-radio" onchange="calcVendor()"> <span>ไม่ผ่าน (0)</span></label></div></td><td><textarea class="note-input" rows="2"></textarea></td></tr>
+          <tr><td class="no-col">2</td><td><strong>ISO/IEC 27017</strong><br><small>ความมั่นคงปลอดภัยบนคลาวด์</small></td><td>บังคับสำหรับข้อมูลระดับ 3 ขึ้นไป</td><td class="score-col"><div class="radio-group"><label><input type="radio" name="ca2" value="5" class="pass-radio" onchange="calcVendor()"> <span>ผ่าน (5)</span></label><label><input type="radio" name="ca2" value="2" class="partial-radio" onchange="calcVendor()"> <span>บางส่วน (2)</span></label><label><input type="radio" name="ca2" value="0" class="fail-radio" onchange="calcVendor()"> <span>ไม่ผ่าน (0)</span></label></div></td><td><textarea class="note-input" rows="2"></textarea></td></tr>
+          <tr><td class="no-col">3</td><td><strong>ISO/IEC 27018</strong><br><small>ความเป็นส่วนตัวบนคลาวด์</small></td><td>บังคับสำหรับข้อมูลที่อยู่ภายใต้ PDPA</td><td class="score-col"><div class="radio-group"><label><input type="radio" name="ca3" value="5" class="pass-radio" onchange="calcVendor()"> <span>ผ่าน (5)</span></label><label><input type="radio" name="ca3" value="2" class="partial-radio" onchange="calcVendor()"> <span>บางส่วน (2)</span></label><label><input type="radio" name="ca3" value="0" class="fail-radio" onchange="calcVendor()"> <span>ไม่ผ่าน (0)</span></label></div></td><td><textarea class="note-input" rows="2"></textarea></td></tr>
+          <tr><td class="no-col">4</td><td><strong>CSA-STAR Level 2</strong><br><small>Cloud Security Alliance</small></td><td>บังคับสำหรับข้อมูลระดับ 3 ขึ้นไป</td><td class="score-col"><div class="radio-group"><label><input type="radio" name="ca4" value="5" class="pass-radio" onchange="calcVendor()"> <span>ผ่าน (5)</span></label><label><input type="radio" name="ca4" value="2" class="partial-radio" onchange="calcVendor()"> <span>บางส่วน (2)</span></label><label><input type="radio" name="ca4" value="0" class="fail-radio" onchange="calcVendor()"> <span>ไม่ผ่าน (0)</span></label></div></td><td><textarea class="note-input" rows="2"></textarea></td></tr>
+          <tr><td class="no-col">5</td><td><strong>SOC 2 Type II</strong><br><small>Service Organization Control</small></td><td>บังคับสำหรับข้อมูลระดับ 2 ขึ้นไป</td><td class="score-col"><div class="radio-group"><label><input type="radio" name="ca5" value="5" class="pass-radio" onchange="calcVendor()"> <span>ผ่าน (5)</span></label><label><input type="radio" name="ca5" value="2" class="partial-radio" onchange="calcVendor()"> <span>บางส่วน (2)</span></label><label><input type="radio" name="ca5" value="0" class="fail-radio" onchange="calcVendor()"> <span>ไม่ผ่าน (0)</span></label></div></td><td><textarea class="note-input" rows="2"></textarea></td></tr>
+          <tr><td class="no-col">6</td><td><strong>ขึ้นทะเบียนกับ สกมช./NCSA</strong><br><small>สำนักงานคณะกรรมการการรักษาความมั่นคงปลอดภัยไซเบอร์</small></td><td>บังคับสำหรับผู้ให้บริการแก่หน่วยงานรัฐ</td><td class="score-col"><div class="radio-group"><label><input type="radio" name="ca6" value="5" class="pass-radio" onchange="calcVendor()"> <span>ผ่าน (5)</span></label><label><input type="radio" name="ca6" value="2" class="partial-radio" onchange="calcVendor()"> <span>บางส่วน (2)</span></label><label><input type="radio" name="ca6" value="0" class="fail-radio" onchange="calcVendor()"> <span>ไม่ผ่าน (0)</span></label></div></td><td><textarea class="note-input" rows="2"></textarea></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Section B: Security -->
+  <div class="form-card">
+    <div class="card-header blue">หมวด B — ความมั่นคงปลอดภัย (30 คะแนน)</div>
+    <div class="card-body" style="padding:0">
+      <table class="assess-table">
+        <thead><tr><th style="width:40px">ที่</th><th>หัวข้อ</th><th style="width:240px">เกณฑ์ขั้นต่ำ</th><th style="width:240px">ผลการตรวจสอบ</th><th style="width:160px">หมายเหตุ</th></tr></thead>
+        <tbody>
+          <tr><td class="no-col">1</td><td><strong>การเข้ารหัสข้อมูลที่จัดเก็บ</strong><br><small>Encryption at Rest</small></td><td>AES-256 เป็นอย่างน้อย</td><td><div class="radio-group"><label><input type="radio" name="cb1" value="5" class="pass-radio" onchange="calcVendor()"> <span>ผ่าน (5)</span></label><label><input type="radio" name="cb1" value="2" class="partial-radio" onchange="calcVendor()"> <span>บางส่วน (2)</span></label><label><input type="radio" name="cb1" value="0" class="fail-radio" onchange="calcVendor()"> <span>ไม่ผ่าน (0)</span></label></div></td><td><textarea class="note-input" rows="2"></textarea></td></tr>
+          <tr><td class="no-col">2</td><td><strong>การเข้ารหัสระหว่างส่งข้อมูล</strong><br><small>Encryption in Transit</small></td><td>TLS 1.2 ขึ้นไปเท่านั้น</td><td><div class="radio-group"><label><input type="radio" name="cb2" value="5" class="pass-radio" onchange="calcVendor()"> <span>ผ่าน (5)</span></label><label><input type="radio" name="cb2" value="2" class="partial-radio" onchange="calcVendor()"> <span>บางส่วน (2)</span></label><label><input type="radio" name="cb2" value="0" class="fail-radio" onchange="calcVendor()"> <span>ไม่ผ่าน (0)</span></label></div></td><td><textarea class="note-input" rows="2"></textarea></td></tr>
+          <tr><td class="no-col">3</td><td><strong>การบริหารกุญแจเข้ารหัส</strong><br><small>Key Management (BYOK/HYOK)</small></td><td>รองรับ Bring Your Own Key</td><td><div class="radio-group"><label><input type="radio" name="cb3" value="5" class="pass-radio" onchange="calcVendor()"> <span>ผ่าน (5)</span></label><label><input type="radio" name="cb3" value="2" class="partial-radio" onchange="calcVendor()"> <span>บางส่วน (2)</span></label><label><input type="radio" name="cb3" value="0" class="fail-radio" onchange="calcVendor()"> <span>ไม่ผ่าน (0)</span></label></div></td><td><textarea class="note-input" rows="2"></textarea></td></tr>
+          <tr><td class="no-col">4</td><td><strong>การแยกข้อมูลระหว่างผู้ใช้บริการ</strong><br><small>Data Isolation</small></td><td>Logical หรือ Physical Isolation</td><td><div class="radio-group"><label><input type="radio" name="cb4" value="5" class="pass-radio" onchange="calcVendor()"> <span>ผ่าน (5)</span></label><label><input type="radio" name="cb4" value="2" class="partial-radio" onchange="calcVendor()"> <span>บางส่วน (2)</span></label><label><input type="radio" name="cb4" value="0" class="fail-radio" onchange="calcVendor()"> <span>ไม่ผ่าน (0)</span></label></div></td><td><textarea class="note-input" rows="2"></textarea></td></tr>
+          <tr><td class="no-col">5</td><td><strong>การตรวจสอบสิทธิ์หลายปัจจัย</strong><br><small>Multi-Factor Authentication (MFA)</small></td><td>บังคับสำหรับ Admin ทุกบัญชี</td><td><div class="radio-group"><label><input type="radio" name="cb5" value="5" class="pass-radio" onchange="calcVendor()"> <span>ผ่าน (5)</span></label><label><input type="radio" name="cb5" value="2" class="partial-radio" onchange="calcVendor()"> <span>บางส่วน (2)</span></label><label><input type="radio" name="cb5" value="0" class="fail-radio" onchange="calcVendor()"> <span>ไม่ผ่าน (0)</span></label></div></td><td><textarea class="note-input" rows="2"></textarea></td></tr>
+          <tr><td class="no-col">6</td><td><strong>การบันทึกเหตุการณ์</strong><br><small>Audit Logging</small></td><td>ครอบคลุมทุก API Call — เก็บ ≥ 1 ปี</td><td><div class="radio-group"><label><input type="radio" name="cb6" value="5" class="pass-radio" onchange="calcVendor()"> <span>ผ่าน (5)</span></label><label><input type="radio" name="cb6" value="2" class="partial-radio" onchange="calcVendor()"> <span>บางส่วน (2)</span></label><label><input type="radio" name="cb6" value="0" class="fail-radio" onchange="calcVendor()"> <span>ไม่ผ่าน (0)</span></label></div></td><td><textarea class="note-input" rows="2"></textarea></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Section C: SLA -->
+  <div class="form-card">
+    <div class="card-header blue">หมวด C — ข้อตกลงระดับบริการและความต่อเนื่อง (20 คะแนน)</div>
+    <div class="card-body" style="padding:0">
+      <table class="assess-table">
+        <thead><tr><th style="width:40px">ที่</th><th>หัวข้อ</th><th style="width:240px">เกณฑ์ขั้นต่ำ</th><th style="width:240px">ผลการตรวจสอบ</th><th style="width:160px">หมายเหตุ</th></tr></thead>
+        <tbody>
+          <tr><td class="no-col">1</td><td><strong>ความพร้อมใช้งาน (Uptime SLA)</strong></td><td>≥ 99.95% ต่อเดือน</td><td><div class="radio-group"><label><input type="radio" name="cc1" value="5" class="pass-radio" onchange="calcVendor()"> <span>ผ่าน (5)</span></label><label><input type="radio" name="cc1" value="2" class="partial-radio" onchange="calcVendor()"> <span>บางส่วน (2)</span></label><label><input type="radio" name="cc1" value="0" class="fail-radio" onchange="calcVendor()"> <span>ไม่ผ่าน (0)</span></label></div></td><td><textarea class="note-input" rows="2"></textarea></td></tr>
+          <tr><td class="no-col">2</td><td><strong>เวลาตอบสนอง P1 Incident</strong></td><td>≤ 15 นาที</td><td><div class="radio-group"><label><input type="radio" name="cc2" value="5" class="pass-radio" onchange="calcVendor()"> <span>ผ่าน (5)</span></label><label><input type="radio" name="cc2" value="2" class="partial-radio" onchange="calcVendor()"> <span>บางส่วน (2)</span></label><label><input type="radio" name="cc2" value="0" class="fail-radio" onchange="calcVendor()"> <span>ไม่ผ่าน (0)</span></label></div></td><td><textarea class="note-input" rows="2"></textarea></td></tr>
+          <tr><td class="no-col">3</td><td><strong>เป้าหมายเวลากู้คืน (RTO)</strong></td><td>ตามระดับข้อมูล (ดูหมวด 7)</td><td><div class="radio-group"><label><input type="radio" name="cc3" value="5" class="pass-radio" onchange="calcVendor()"> <span>ผ่าน (5)</span></label><label><input type="radio" name="cc3" value="2" class="partial-radio" onchange="calcVendor()"> <span>บางส่วน (2)</span></label><label><input type="radio" name="cc3" value="0" class="fail-radio" onchange="calcVendor()"> <span>ไม่ผ่าน (0)</span></label></div></td><td><textarea class="note-input" rows="2"></textarea></td></tr>
+          <tr><td class="no-col">4</td><td><strong>บทลงโทษกรณีไม่ได้ SLA (Penalty)</strong></td><td>มีบทลงโทษที่ระบุชัดเจนในสัญญา</td><td><div class="radio-group"><label><input type="radio" name="cc4" value="5" class="pass-radio" onchange="calcVendor()"> <span>ผ่าน (5)</span></label><label><input type="radio" name="cc4" value="2" class="partial-radio" onchange="calcVendor()"> <span>บางส่วน (2)</span></label><label><input type="radio" name="cc4" value="0" class="fail-radio" onchange="calcVendor()"> <span>ไม่ผ่าน (0)</span></label></div></td><td><textarea class="note-input" rows="2"></textarea></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Section D: Legal -->
+  <div class="form-card">
+    <div class="card-header blue">หมวด D — กฎหมายและการปฏิบัติตามกฎระเบียบ (20 คะแนน)</div>
+    <div class="card-body" style="padding:0">
+      <table class="assess-table">
+        <thead><tr><th style="width:40px">ที่</th><th>หัวข้อ</th><th style="width:240px">เกณฑ์</th><th style="width:240px">ผลการตรวจสอบ</th><th style="width:160px">หมายเหตุ</th></tr></thead>
+        <tbody>
+          <tr><td class="no-col">1</td><td><strong>ที่ตั้งข้อมูล (Data Residency)</strong></td><td>ระบุชัดเจน — ไม่เคลื่อนย้ายโดยไม่แจ้ง</td><td><div class="radio-group"><label><input type="radio" name="cd1" value="5" class="pass-radio" onchange="calcVendor()"> <span>ผ่าน (5)</span></label><label><input type="radio" name="cd1" value="2" class="partial-radio" onchange="calcVendor()"> <span>บางส่วน (2)</span></label><label><input type="radio" name="cd1" value="0" class="fail-radio" onchange="calcVendor()"> <span>ไม่ผ่าน (0)</span></label></div></td><td><textarea class="note-input" rows="2"></textarea></td></tr>
+          <tr><td class="no-col">2</td><td><strong>สิทธิ์ตรวจสอบ (Audit Rights)</strong></td><td>อนุญาต กฟภ. / ผู้แทนตรวจสอบได้</td><td><div class="radio-group"><label><input type="radio" name="cd2" value="5" class="pass-radio" onchange="calcVendor()"> <span>ผ่าน (5)</span></label><label><input type="radio" name="cd2" value="2" class="partial-radio" onchange="calcVendor()"> <span>บางส่วน (2)</span></label><label><input type="radio" name="cd2" value="0" class="fail-radio" onchange="calcVendor()"> <span>ไม่ผ่าน (0)</span></label></div></td><td><textarea class="note-input" rows="2"></textarea></td></tr>
+          <tr><td class="no-col">3</td><td><strong>สิทธิ์ในข้อมูล (Data Ownership)</strong></td><td>ข้อมูลเป็นของ กฟภ. 100%</td><td><div class="radio-group"><label><input type="radio" name="cd3" value="5" class="pass-radio" onchange="calcVendor()"> <span>ผ่าน (5)</span></label><label><input type="radio" name="cd3" value="2" class="partial-radio" onchange="calcVendor()"> <span>บางส่วน (2)</span></label><label><input type="radio" name="cd3" value="0" class="fail-radio" onchange="calcVendor()"> <span>ไม่ผ่าน (0)</span></label></div></td><td><textarea class="note-input" rows="2"></textarea></td></tr>
+          <tr><td class="no-col">4</td><td><strong>แผนออกจากบริการ (Exit Plan)</strong></td><td>Data Export ภายใน 60 วัน</td><td><div class="radio-group"><label><input type="radio" name="cd4" value="5" class="pass-radio" onchange="calcVendor()"> <span>ผ่าน (5)</span></label><label><input type="radio" name="cd4" value="2" class="partial-radio" onchange="calcVendor()"> <span>บางส่วน (2)</span></label><label><input type="radio" name="cd4" value="0" class="fail-radio" onchange="calcVendor()"> <span>ไม่ผ่าน (0)</span></label></div></td><td><textarea class="note-input" rows="2"></textarea></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Vendor Score Summary -->
+  <div class="form-card">
+    <div class="card-header">สรุปคะแนนและผลการตัดสิน</div>
+    <div class="card-body">
+      <div class="vendor-summary">
+        <div class="vscore-box"><div class="section-label">หมวด A — มาตรฐาน</div><div class="score-display" id="vs-a">0</div><div class="max-score">/ 30 คะแนน</div></div>
+        <div class="vscore-box"><div class="section-label">หมวด B — ความปลอดภัย</div><div class="score-display" id="vs-b">0</div><div class="max-score">/ 30 คะแนน</div></div>
+        <div class="vscore-box"><div class="section-label">หมวด C — SLA</div><div class="score-display" id="vs-c">0</div><div class="max-score">/ 20 คะแนน</div></div>
+        <div class="vscore-box"><div class="section-label">หมวด D — กฎหมาย</div><div class="score-display" id="vs-d">0</div><div class="max-score">/ 20 คะแนน</div></div>
+        <div class="vscore-box total"><div class="section-label">คะแนนรวม</div><div class="score-display" id="vs-total">0</div><div class="max-score">/ 100 คะแนน</div></div>
+      </div>
+
+      <div id="vendor-result" class="result-box na" style="margin-top:16px">
+        <div class="result-score na" id="vr-score">–</div>
+        <div class="result-detail">
+          <div class="result-level" id="vr-level">รอผลการประเมิน</div>
+          <div class="result-recommend" id="vr-recommend">เกณฑ์ผ่าน: รวม ≥ 70 คะแนน และ หมวด A+B ≥ 60 คะแนน</div>
+        </div>
+      </div>
+
+      <!-- Decision -->
+      <div class="decision-box" style="margin-top:16px">
+        <div class="decision-label">ผลการตัดสิน:</div>
+        <div class="decision-options">
+          <label class="decision-option approve"><input type="radio" name="c-decision" value="approve"> <span>✅ อนุมัติ</span></label>
+          <label class="decision-option conditional"><input type="radio" name="c-decision" value="conditional"> <span>⚠️ อนุมัติมีเงื่อนไข</span></label>
+          <label class="decision-option reject"><input type="radio" name="c-decision" value="reject"> <span>❌ ไม่อนุมัติ</span></label>
+        </div>
+      </div>
+      <div style="margin-top:10px">
+        <label style="font-size:12px; font-weight:700; color:var(--pea-dark)">เงื่อนไขเพิ่มเติม / เหตุผล</label>
+        <textarea class="note-input" style="width:100%; margin-top:4px" rows="3" placeholder="ระบุเงื่อนไขหรือเหตุผลที่ไม่อนุมัติ..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sign off C -->
+  <div class="form-card">
+    <div class="card-header">ลายมือชื่อ</div>
+    <div class="card-body">
+      <div class="signoff-grid">
+        <div class="signoff-box">
+          <label>ผู้ประเมิน (IT Security Officer)</label>
+          <input class="signoff-line" type="text" placeholder="ชื่อ-นามสกุล">
+          <input class="signoff-line" type="text" placeholder="ตำแหน่ง">
+          <input class="signoff-line" type="date">
+        </div>
+        <div class="signoff-box">
+          <label>Cloud Architect</label>
+          <input class="signoff-line" type="text" placeholder="ชื่อ-นามสกุล">
+          <input class="signoff-line" type="text" placeholder="ตำแหน่ง">
+          <input class="signoff-line" type="date">
+        </div>
+        <div class="signoff-box">
+          <label>ผู้อนุมัติ (CIO / CISO)</label>
+          <input class="signoff-line" type="text" placeholder="ชื่อ-นามสกุล">
+          <input class="signoff-line" type="text" placeholder="ตำแหน่ง">
+          <input class="signoff-line" type="date">
+        </div>
+      </div>
+    </div>
+  </div>
+</div><!-- /panel C -->
+
+
+<script>
+// ===== TAB SWITCHING =====
+function switchTab(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ===== FORM A — DATA RISK =====
+function updateScoreColor(sel) {
+  const colors = { '': '#fff', '1': '#e8f5e9', '2': '#f1f8e9', '3': '#fff9c4', '4': '#ffe0b2', '5': '#ffcdd2' };
+  sel.style.backgroundColor = colors[sel.value] || '#fff';
+  sel.style.fontWeight = sel.value ? '600' : 'normal';
+}
+
+function updateScoreA() {
+  const ids = ['a1','a2','a3','a4','a5','a6'];
+  let total = 0, filled = 0;
+  ids.forEach(id => {
+    const v = parseInt(document.getElementById(id).value) || 0;
+    if (document.getElementById(id).value !== '') filled++;
+    total += v;
+  });
+
+  const scoreEl = document.getElementById('result-a-score');
+  const levelEl = document.getElementById('result-a-level');
+  const recEl   = document.getElementById('result-a-recommend');
+  const boxEl   = document.getElementById('result-a');
+
+  scoreEl.textContent = filled > 0 ? total : '–';
+
+  if (filled < 6) {
+    boxEl.className = 'result-box na';
+    scoreEl.className = 'result-score na';
+    levelEl.textContent = `รอการประเมิน (กรอกแล้ว ${filled}/6 มิติ)`;
+    recEl.textContent = 'คะแนนเต็ม: 30 คะแนน | ต่ำ: 6–12 | ปานกลาง: 13–20 | สูง: 21–30';
+    return;
+  }
+
+  let cls, level, rec;
+  if (total <= 12) {
+    cls = 'low'; level = '● ระดับความเสี่ยง: ต่ำ';
+    rec = 'สามารถใช้ Public Cloud ได้ — แจ้งผู้บังคับบัญชาระดับกอง';
+  } else if (total <= 20) {
+    cls = 'medium'; level = '● ระดับความเสี่ยง: ปานกลาง';
+    rec = 'พิจารณา Private / Hybrid Cloud — ต้องมีมาตรการควบคุมเพิ่มเติม';
+  } else {
+    cls = 'high'; level = '● ระดับความเสี่ยง: สูง';
+    rec = 'ต้องผ่านการอนุมัติจากคณะกรรมการกำกับดูแล (Cloud Steering Committee)';
+  }
+
+  boxEl.className = `result-box ${cls}`;
+  scoreEl.className = `result-score ${cls}`;
+  levelEl.textContent = level;
+  recEl.textContent = rec;
+}
+
+function resetForm(id) {
+  const selects = document.querySelectorAll(`#${id} .score-select, #${id === 'form-a' ? 'tab-a' : 'tab-b'} .score-select`);
+  document.querySelectorAll('#tab-a select').forEach(s => { s.value = ''; s.className = 'score-select'; });
+  document.querySelectorAll('#tab-a input[type=text], #tab-a textarea').forEach(el => el.value = '');
+  document.querySelectorAll('#tab-a input[type=date]').forEach(el => el.value = '');
+  updateScoreA();
+}
+
+// ===== FORM B — ROI/TCO =====
+function fmt(n) {
+  if (n === null || isNaN(n)) return '–';
+  return n.toLocaleString('th-TH', { maximumFractionDigits: 0 });
+}
+
+function calcTCO() {
+  let totalOp = 0, totalCloud = 0;
+  const rows = document.querySelectorAll('#tco-body tr[data-idx]');
+
+  rows.forEach((row, i) => {
+    const inputs = row.querySelectorAll('input[type=number]');
+    const op = parseFloat(inputs[0].value) || 0;
+    const cloud = parseFloat(inputs[1].value) || 0;
+    const diff = op - cloud;
+    totalOp += op;
+    totalCloud += cloud;
+    const diffEl = document.getElementById('diff' + i);
+    diffEl.textContent = op === 0 && cloud === 0 ? '–' : (diff >= 0 ? '+' : '') + fmt(diff);
+    diffEl.className = 'tco-diff ' + (diff > 0 ? 'save' : diff < 0 ? 'lose' : '');
+  });
+
+  document.getElementById('total-op').textContent = fmt(totalOp);
+  document.getElementById('total-cloud').textContent = fmt(totalCloud);
+  const totalDiff = totalOp - totalCloud;
+  const totalDiffEl = document.getElementById('total-diff');
+  totalDiffEl.textContent = totalOp === 0 && totalCloud === 0 ? '–' : (totalDiff >= 0 ? '+' : '') + fmt(totalDiff) + ' บาท';
+  totalDiffEl.className = 'tco-diff ' + (totalDiff > 0 ? 'save' : totalDiff < 0 ? 'lose' : '');
+
+  calcROI(totalOp, totalCloud);
+}
+
+function calcBenefits() {
+  let total = 0;
+  for (let i = 0; i < 5; i++) {
+    total += parseFloat(document.getElementById('ben' + i).value) || 0;
+  }
+  document.getElementById('total-ben').textContent = fmt(total) + ' บาท/ปี';
+
+  const years = parseFloat(document.getElementById('b-years').value) || 3;
+  // recalculate with benefits
+  const rows = document.querySelectorAll('#tco-body tr[data-idx]');
+  let totalOp = 0, totalCloud = 0;
+  rows.forEach(row => {
+    const inputs = row.querySelectorAll('input[type=number]');
+    totalOp += parseFloat(inputs[0].value) || 0;
+    totalCloud += parseFloat(inputs[1].value) || 0;
+  });
+  calcROI(totalOp, totalCloud, total, years);
+}
+
+function calcROI(totalOp, totalCloud, annualBenefit, years) {
+  if (annualBenefit === undefined) {
+    let ab = 0;
+    for (let i = 0; i < 5; i++) ab += parseFloat(document.getElementById('ben' + i)?.value) || 0;
+    annualBenefit = ab;
+  }
+  if (years === undefined) years = parseFloat(document.getElementById('b-years').value) || 3;
+
+  const investment = parseFloat(document.getElementById('b-investment').value) || 0;
+  const savings = totalOp - totalCloud;
+  const totalBenefit = (annualBenefit * years) + savings;
+  const roiVal = investment > 0 ? ((totalBenefit - investment) / investment * 100) : null;
+  const paybackMonths = (annualBenefit + (savings / years)) > 0 ? (investment / ((annualBenefit + (savings / years)) / 12)) : null;
+  const netBenefit = totalBenefit - investment;
+
+  const roiEl = document.getElementById('roi-val');
+  const roiStatus = document.getElementById('roi-status');
+  if (roiVal !== null && investment > 0) {
+    roiEl.textContent = roiVal.toFixed(1) + '%';
+    roiStatus.textContent = roiVal >= 15 ? '✅ ผ่านเกณฑ์ (≥ 15%)' : '❌ ไม่ผ่านเกณฑ์ (< 15%)';
+    roiStatus.className = 'metric-status ' + (roiVal >= 15 ? 'pass' : 'fail');
+  } else { roiEl.textContent = '–'; roiStatus.textContent = ''; }
+
+  const pbEl = document.getElementById('payback-val');
+  const pbStatus = document.getElementById('payback-status');
+  if (paybackMonths !== null && investment > 0 && paybackMonths > 0) {
+    pbEl.textContent = Math.ceil(paybackMonths);
+    pbStatus.textContent = paybackMonths <= 36 ? '✅ ผ่านเกณฑ์ (≤ 36 เดือน)' : '❌ ไม่ผ่านเกณฑ์ (> 36 เดือน)';
+    pbStatus.className = 'metric-status ' + (paybackMonths <= 36 ? 'pass' : 'fail');
+  } else { pbEl.textContent = '–'; pbStatus.textContent = ''; }
+
+  const nbEl = document.getElementById('net-benefit-val');
+  const nbStatus = document.getElementById('net-status');
+  if (investment > 0 || totalBenefit !== 0) {
+    nbEl.textContent = fmt(netBenefit);
+    nbStatus.textContent = netBenefit > 0 ? '✅ ประโยชน์สุทธิเป็นบวก' : '❌ ประโยชน์สุทธิเป็นลบ';
+    nbStatus.className = 'metric-status ' + (netBenefit > 0 ? 'pass' : 'fail');
+  } else { nbEl.textContent = '–'; nbStatus.textContent = ''; }
+}
+
+function resetTCO() {
+  document.querySelectorAll('#tab-b input[type=number]').forEach(el => el.value = '');
+  document.querySelectorAll('#tab-b input[type=text], #tab-b textarea').forEach(el => el.value = '');
+  document.querySelectorAll('#tab-b input[type=date]').forEach(el => el.value = '');
+  document.getElementById('b-years').value = 3;
+  for (let i = 0; i < 7; i++) { const d = document.getElementById('diff' + i); if(d) d.textContent = '–'; }
+  document.getElementById('total-op').textContent = '0';
+  document.getElementById('total-cloud').textContent = '0';
+  document.getElementById('total-diff').textContent = '–';
+  document.getElementById('total-ben').textContent = '0';
+  ['roi-val','payback-val','net-benefit-val'].forEach(id => document.getElementById(id).textContent = '–');
+  ['roi-status','payback-status','net-status'].forEach(id => { document.getElementById(id).textContent = ''; });
+}
+
+// ===== FORM C — VENDOR =====
+function calcVendor() {
+  const sections = {
+    a: ['ca1','ca2','ca3','ca4','ca5','ca6'],
+    b: ['cb1','cb2','cb3','cb4','cb5','cb6'],
+    c: ['cc1','cc2','cc3','cc4'],
+    d: ['cd1','cd2','cd3','cd4']
+  };
+
+  let scores = { a: 0, b: 0, c: 0, d: 0 };
+  Object.entries(sections).forEach(([key, names]) => {
+    names.forEach(name => {
+      const checked = document.querySelector(`input[name="${name}"]:checked`);
+      if (checked) scores[key] += parseInt(checked.value);
+    });
+  });
+
+  document.getElementById('vs-a').textContent = scores.a;
+  document.getElementById('vs-b').textContent = scores.b;
+  document.getElementById('vs-c').textContent = scores.c;
+  document.getElementById('vs-d').textContent = scores.d;
+  const total = scores.a + scores.b + scores.c + scores.d;
+  document.getElementById('vs-total').textContent = total;
+
+  const scoreEl = document.getElementById('vr-score');
+  const levelEl = document.getElementById('vr-level');
+  const recEl   = document.getElementById('vr-recommend');
+  const boxEl   = document.getElementById('vendor-result');
+
+  scoreEl.textContent = total;
+  const abScore = scores.a + scores.b;
+  const pass = total >= 70 && abScore >= 60;
+  const conditional = total >= 60 && !pass;
+
+  if (pass) {
+    boxEl.className = 'result-box low';
+    scoreEl.className = 'result-score low';
+    levelEl.textContent = '✅ ผ่านเกณฑ์ — สามารถอนุมัติใช้บริการได้';
+    recEl.textContent = `คะแนนรวม ${total}/100 | หมวด A+B: ${abScore}/60 — ผ่านเกณฑ์ทั้งสองเงื่อนไข`;
+  } else if (conditional) {
+    boxEl.className = 'result-box medium';
+    scoreEl.className = 'result-score medium';
+    levelEl.textContent = '⚠️ อนุมัติได้มีเงื่อนไข — ต้องกำหนดมาตรการชดเชย';
+    recEl.textContent = `คะแนนรวม ${total}/100 | หมวด A+B: ${abScore}/60 — ต้องปรับปรุงจุดที่บกพร่อง`;
+  } else {
+    boxEl.className = 'result-box high';
+    scoreEl.className = 'result-score high';
+    levelEl.textContent = '❌ ไม่ผ่านเกณฑ์ — ไม่อนุมัติ';
+    recEl.textContent = `คะแนนรวม ${total}/100 | หมวด A+B: ${abScore}/60 — ต่ำกว่าเกณฑ์ขั้นต่ำ`;
+  }
+}
+
+function resetVendor() {
+  document.querySelectorAll('#tab-c input[type=radio]').forEach(r => r.checked = false);
+  document.querySelectorAll('#tab-c input[type=text], #tab-c textarea').forEach(el => el.value = '');
+  document.querySelectorAll('#tab-c input[type=date]').forEach(el => el.value = '');
+  document.querySelectorAll('#tab-c select').forEach(el => el.value = '');
+  ['vs-a','vs-b','vs-c','vs-d','vs-total'].forEach(id => document.getElementById(id).textContent = '0');
+  document.getElementById('vr-score').textContent = '–';
+  document.getElementById('vr-level').textContent = 'รอผลการประเมิน';
+  document.getElementById('vr-recommend').textContent = 'เกณฑ์ผ่าน: รวม ≥ 70 คะแนน และ หมวด A+B ≥ 60 คะแนน';
+  const box = document.getElementById('vendor-result');
+  box.className = 'result-box na';
+  document.getElementById('vr-score').className = 'result-score na';
+}
+</script>
+</body>
+</html>
